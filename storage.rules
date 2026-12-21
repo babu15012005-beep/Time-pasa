@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // User-owned uploaded photos and videos for TIME PASS posts, reels, stories, and profile pictures
+    match /media/{userId}/{kind}/{fileName} {
+      allow read: if request.auth != null
+        && kind in ['post', 'reel', 'story', 'avatar']
+        && fileName.matches('^[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}$');
+
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && kind in ['post', 'reel', 'story', 'avatar']
+        && fileName.matches('^[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}$')
+        && (
+          (
+            kind == 'avatar'
+            && request.resource.contentType.matches('image/(jpeg|jpg|png|webp|gif|heic|heif|avif)')
+            && request.resource.size <= 5 * 1024 * 1024
+          )
+          || (
+            kind != 'avatar'
+            && request.resource.contentType.matches('image/(jpeg|jpg|png|webp|gif|heic|heif|avif)')
+            && request.resource.size <= 15 * 1024 * 1024
+          )
+          || (
+            kind != 'avatar'
+            && request.resource.contentType.matches('video/(mp4|webm|quicktime|x-m4v|3gpp|mov)')
+            && request.resource.size <= 50 * 1024 * 1024
+          )
+        );
+
+      allow update: if false;
+
+      allow delete: if request.auth != null
+        && request.auth.uid == userId
+        && kind in ['post', 'reel', 'story', 'avatar']
+        && fileName.matches('^[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}$');
+    }
+  }
+}

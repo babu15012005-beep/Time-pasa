@@ -1,0 +1,268 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public profile record for a registered TIME PASS user. Strictly excludes email and other PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9._]+$" },
+        "bio": { "type": "string", "maxLength": 180 },
+        "avatarUrl": { "type": "string", "maxLength": 300000 },
+        "avatarInitials": { "type": "string", "minLength": 1, "maxLength": 3 },
+        "avatarTone": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^#[0-9a-fA-F]{3,8}$" },
+        "isPrivateAccount": { "type": "boolean" },
+        "whoCanFollow": { "type": "string", "enum": ["everyone", "approval"] },
+        "allowMessagesFrom": { "type": "string", "enum": ["everyone", "followers", "nobody"] },
+        "allowComments": { "type": "boolean" },
+        "isDeactivated": { "type": "boolean" },
+        "deactivatedAt": { "type": "string", "format": "date-time" },
+        "followersCount": { "type": "number" },
+        "followingCount": { "type": "number" },
+        "postsCount": { "type": "number" },
+        "isOnline": { "type": "boolean" },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "username", "bio", "avatarInitials", "avatarTone", "isPrivateAccount", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Owner-only PII and privacy settings isolated from the public profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "showActivityStatus": { "type": "boolean" },
+        "allowMessagesFrom": { "type": "string", "enum": ["everyone", "followers", "nobody"] },
+        "allowComments": { "type": "boolean" },
+        "hideLikeCounts": { "type": "boolean" },
+        "notificationPrefs": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "showActivityStatus", "allowMessagesFrom", "allowComments", "hideLikeCounts", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Unique lowercase username reservation mapped to its owner UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9._]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Feed post or vertical reel stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["post", "reel"] },
+        "mediaKind": { "type": "string", "enum": ["image", "video"] },
+        "mediaUrl": { "type": "string", "maxLength": 350000 },
+        "storagePath": { "type": "string", "maxLength": 240 },
+        "mediaDbKey": { "type": "string", "maxLength": 128 },
+        "caption": { "type": "string", "maxLength": 500 },
+        "location": { "type": "string", "maxLength": 60 },
+        "audioLabel": { "type": "string", "maxLength": 60 },
+        "commentsDisabled": { "type": "boolean" },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "sharesCount": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "kind", "mediaKind", "mediaUrl", "caption", "commentsDisabled", "likesCount", "commentsCount", "sharesCount", "isPublic", "createdAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Top-level comment linked to a post or reel.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "postAuthorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "postAuthorId", "authorId", "text", "isPublic", "createdAt"]
+    },
+    "Like": {
+      "title": "Like",
+      "description": "Single like record with deterministic ID {postId}_{userId}.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "userId", "createdAt"]
+    },
+    "Save": {
+      "title": "Save",
+      "description": "Owner-only bookmark record under users/{userId}/saves/{postId}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "createdAt"]
+    },
+    "Block": {
+      "title": "Block",
+      "description": "Owner-only blocked user record under users/{userId}/blocks/{blockedId}.",
+      "type": "object",
+      "properties": {
+        "blockerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockerId", "blockedId", "createdAt"]
+    },
+    "Follower": {
+      "title": "Follower",
+      "description": "Directed follow relationship with deterministic ID {followerId}_{followingId}.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "followingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "followingId", "createdAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "Ephemeral-style photo or video story posted by a user.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mediaKind": { "type": "string", "enum": ["image", "video"] },
+        "mediaUrl": { "type": "string", "maxLength": 350000 },
+        "storagePath": { "type": "string", "maxLength": 240 },
+        "mediaDbKey": { "type": "string", "maxLength": 128 },
+        "caption": { "type": "string", "maxLength": 200 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "mediaKind", "mediaUrl", "caption", "isPublic", "createdAt"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Direct messaging room between exactly two users.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array" },
+        "lastMessageText": { "type": "string", "maxLength": 500 },
+        "lastMessageSenderId": { "type": "string", "maxLength": 128 },
+        "unreadBy": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "lastMessageText", "lastMessageSenderId", "unreadBy", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual message inside a chat room.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "maxLength": 800 },
+        "sharedPostId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "text", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User-submitted safety or moderation report.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["user", "post", "reel", "story"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "details": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "targetUserId", "reason", "details", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Real-time activity notification stored under the recipient user's private notifications subcollection.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["like", "comment", "follow", "message", "mention"] },
+        "text": { "type": "string", "maxLength": 200 },
+        "targetId": { "type": "string", "maxLength": 160 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "actorId", "type", "text", "targetId", "read", "createdAt"]
+    },
+    "FcmToken": {
+      "title": "FcmToken",
+      "description": "Owner-only Firebase Cloud Messaging device registration token for Web/Android push notifications.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "token": { "type": "string", "minLength": 10, "maxLength": 512 },
+        "platform": { "type": "string", "enum": ["android-web", "ios-web", "desktop-web"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "token", "platform", "updatedAt"]
+    },
+    "SearchHistory": {
+      "title": "SearchHistory",
+      "description": "Owner-only search history entry storing recent queries, hashtags, and visited users.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["query", "user", "hashtag"] },
+        "term": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "targetUserId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "kind", "term", "createdAt"]
+    },
+    "FollowRequest": {
+      "title": "FollowRequest",
+      "description": "Pending follow request for accounts requiring approval or private accounts ({fromId}_{toId}).",
+      "type": "object",
+      "properties": {
+        "fromId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromId", "toId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Public user profiles (no PII)." },
+    "/users/{userId}/private/info": { "schema": { "$ref": "#/entities/UserPrivateInfo" }, "description": "Owner-only email, privacy settings, and notification preferences." },
+    "/users/{userId}/fcmTokens/{tokenId}": { "schema": { "$ref": "#/entities/FcmToken" }, "description": "Owner-only FCM push notification device tokens." },
+    "/users/{userId}/saves/{postId}": { "schema": { "$ref": "#/entities/Save" }, "description": "Owner-only bookmarked posts." },
+    "/users/{userId}/blocks/{blockedId}": { "schema": { "$ref": "#/entities/Block" }, "description": "Owner-only blocked accounts." },
+    "/users/{userId}/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "Recipient-readable real-time notifications for likes, comments, follows, and messages." },
+    "/users/{userId}/searchHistory/{entryId}": { "schema": { "$ref": "#/entities/SearchHistory" }, "description": "Owner-only search history entries for queries, hashtags, and recently viewed profiles." },
+    "/usernames/{username}": { "schema": { "$ref": "#/entities/UsernameReservation" }, "description": "Unique lowercase username registry." },
+    "/posts/{postId}": { "schema": { "$ref": "#/entities/Post" }, "description": "Feed posts and reels." },
+    "/comments/{commentId}": { "schema": { "$ref": "#/entities/Comment" }, "description": "Comments for posts and reels." },
+    "/likes/{likeId}": { "schema": { "$ref": "#/entities/Like" }, "description": "Like records ({postId}_{userId})." },
+    "/followers/{followId}": { "schema": { "$ref": "#/entities/Follower" }, "description": "Follow relationships ({followerId}_{followingId})." },
+    "/followRequests/{requestId}": { "schema": { "$ref": "#/entities/FollowRequest" }, "description": "Pending follow requests ({fromId}_{toId})." },
+    "/stories/{storyId}": { "schema": { "$ref": "#/entities/Story" }, "description": "Photo and video stories." },
+    "/chats/{chatId}": { "schema": { "$ref": "#/entities/Chat" }, "description": "Private 1:1 chat rooms." },
+    "/chats/{chatId}/messages/{messageId}": { "schema": { "$ref": "#/entities/Message" }, "description": "Real-time messages inside a chat room." },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/Report" }, "description": "Submitted safety reports (reporter-readable)." }
+  }
+}
