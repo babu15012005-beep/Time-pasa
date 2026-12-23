@@ -16,7 +16,7 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from "./context/AppContext";
 import { useResolvedMediaUrl } from '../hooks/useResolvedMediaUrl';
 import {
   clearSearchHistoryDoc,
