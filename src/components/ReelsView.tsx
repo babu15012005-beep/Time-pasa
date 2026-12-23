@@ -21,7 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { useResolvedMediaUrl } from '../hooks/useResolvedMediaUrl';
+import { useResolvedMediaUrl } from '../useResolvedMediaUrl';
 import { formatCount, formatRelativeTime, isUserOnline } from '../services/format';
 import type { PostItem } from '../types';
 import { Avatar } from './Avatar';
