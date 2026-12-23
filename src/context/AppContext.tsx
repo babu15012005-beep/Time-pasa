@@ -20,7 +20,7 @@ import {
 } from 'firebase/auth';
 import { auth, googleProvider } from '../lib/firebase';
 import { makeId } from '../services/crypto';
-import { extractMentions, getInitials } from '../services/format';
+import { extractMentions, getInitials } from "../services/format.ts";
 import {
   getNotificationPermission,
   registerFcmDeviceToken,
