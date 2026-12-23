@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { BadgeCheck, Bell, Compass, Plus, Search, ShieldCheck } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from "./context/AppContext";
 import { IS_BACKEND_CONNECTED } from '../services/backendStatus';
 import type { PostItem } from '../types';
 import { Avatar } from './Avatar';
