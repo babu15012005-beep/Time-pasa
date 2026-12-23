@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from './AppContext';
 import type { StoryItem } from '../types';
 import { Avatar } from './Avatar';
 
