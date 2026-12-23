@@ -27,7 +27,7 @@ import {
   showLocalNotification,
   subscribeForegroundFcm,
   unregisterFcmDeviceToken,
-} from '../services/pushNotifications';
+} from "../services/pushNotifications.ts";
 import {
   acceptFollowRequestDoc,
   addCommentDoc,
