@@ -19,7 +19,7 @@ import { ReportBlockModal } from './components/ReportBlockModal';
 import { SettingsModal } from './components/SettingsModal';
 import { ShareSheet } from './components/ShareSheet';
 import { StoryViewer } from './components/StoryViewer';
-import { formatRelativeTime } from './services/format';
+import { formatRelativeTime } from "../services/format";
 import type { AppNotification, ContentKind, NavTab, PostItem } from './types';
 
 interface ReportTarget {
