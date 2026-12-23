@@ -9,7 +9,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { useApp } from "./AppContext"; 
+import { useApp } from "./AppContext";
 import {
   deleteMediaFromStorage,
   formatBytes,
