@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Send, Trash2, X } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from "./context/AppContext";
 import { formatRelativeTime } from '../services/format';
 import { Avatar } from './Avatar';
 
