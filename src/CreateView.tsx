@@ -18,7 +18,7 @@ import {
   startMediaUpload,
   type ActiveMediaUpload,
   type UploadProgressSnapshot,
-} from '../services/storageUpload';
+} from './services/storageUpload';
 import type { ContentKind, MediaKind } from '../types';
 
 interface CreateViewProps {
