@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, Send, Trash2, X } from 'lucide-react';
 import { useApp } from '../AppContext';
-import { useResolvedMediaUrl } from '../hooks/useResolvedMediaUrl';
+import { useResolvedMediaUrl } from '../useResolvedMediaUrl';
 import { formatRelativeTime } from '../services/format';
 import type { StoryItem } from '../types';
 import { Avatar } from './Avatar';
