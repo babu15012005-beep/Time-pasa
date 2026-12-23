@@ -73,7 +73,7 @@ import {
   toggleSaveDoc,
   unblockUserDoc,
   updatePostDoc,
-} from '../services/firestoreService';
+} from from "../services/firestoreService.ts";
 import { deleteVideoBlob } from '../services/mediaDb';
 import { deleteMediaFromStorage } from '../services/storageUpload';
 import {
